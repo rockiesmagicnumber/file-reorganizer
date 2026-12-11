@@ -29,7 +29,7 @@ namespace SokkaCorp.MediaLibraryOrganizer
             Console.WriteLine($"  Error: {exception.GetType().Name}: {TruncateMessage(exception.Message, 240)}");
             Console.WriteLine();
             Console.WriteLine("  [S] Skip — leave source in place");
-            Console.WriteLine("  [E] Error workflow — copy to MediaLibrary/SokkaCorp/Errors/");
+            Console.WriteLine("  [E] Error workflow — copy to SokkaCorp/MediaLibrary/Errors/");
             Console.WriteLine("  [A] Abort — stop this run");
             Console.Write("Choice [S/e/a]: ");
 

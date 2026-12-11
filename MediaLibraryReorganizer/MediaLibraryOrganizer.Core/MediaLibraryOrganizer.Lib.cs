@@ -169,14 +169,18 @@ namespace SokkaCorp.MediaLibraryOrganizer.Lib
 
         private bool IsUnderOutputTree(DirectoryInfo directory)
         {
-            DirectoryInfo outputParent = this.DirectoryManager.OutputDirectory.Parent
+            // Skip the whole {output}/SokkaCorp company directory, plus any legacy {output}/Original
+            // (a user's safe copy must never be re-imported).
+            DirectoryInfo companyRoot = this.DirectoryManager.OutputDirectory.Parent
                 ?? throw new InvalidOperationException("Media library root has no parent directory.");
+            DirectoryInfo outputParent = companyRoot.Parent
+                ?? throw new InvalidOperationException("Company directory has no parent directory.");
             string full = NormalizeDirectoryPath(directory.FullName);
-            string mediaLibrary = NormalizeDirectoryPath(this.DirectoryManager.OutputDirectory.FullName);
-            string original = NormalizeDirectoryPath(
+            string company = NormalizeDirectoryPath(companyRoot.FullName);
+            string legacyOriginal = NormalizeDirectoryPath(
                 Path.Combine(outputParent.FullName, Constants.RuntimeDirectories.OriginalDirectoryName));
 
-            return IsSameOrUnder(full, mediaLibrary) || IsSameOrUnder(full, original);
+            return IsSameOrUnder(full, company) || IsSameOrUnder(full, legacyOriginal);
         }
 
         private static string NormalizeDirectoryPath(string path)

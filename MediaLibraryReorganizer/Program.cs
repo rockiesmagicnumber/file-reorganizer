@@ -90,7 +90,10 @@ namespace SokkaCorp.MediaLibraryOrganizer
                 }
             }
 
-            string mediaLibrary = Path.Combine(dir, Constants.RuntimeDirectories.MediaLibraryDirectoryName);
+            string mediaLibrary = Path.Combine(
+                dir,
+                Constants.RuntimeDirectories.SokkaCorpDirectoryName,
+                Constants.RuntimeDirectories.MediaLibraryDirectoryName);
             Statics.OutputDirectory = new DirectoryInfo(mediaLibrary);
         }
     }

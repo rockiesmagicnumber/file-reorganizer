@@ -35,15 +35,18 @@ namespace SokkaCorp.MediaLibraryOrganizer.Lib
         public static DirectoryInfo? OutputDirectory { get; set; }
 
         /// <summary>
-        /// Gets the full path to the log file under <c>{output}/SokkaCorp/Logs</c>.
+        /// Gets the full path to the log file under <c>{output}/SokkaCorp/MediaLibrary/_state/Logs</c>.
         /// </summary>
         /// <returns>Log file path.</returns>
         public static string GetLogFilePath()
         {
-            string root = OutputDirectory?.FullName ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            string root = OutputDirectory?.FullName ?? Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                Constants.RuntimeDirectories.SokkaCorpDirectoryName,
+                Constants.RuntimeDirectories.MediaLibraryDirectoryName);
             string logsDir = Path.Combine(
                 root,
-                Constants.RuntimeDirectories.SokkaCorpDirectoryName,
+                Constants.RuntimeDirectories.StateDirectoryName,
                 Constants.RuntimeDirectories.LogDirectoryName);
             Directory.CreateDirectory(logsDir);
             return Path.Combine(logsDir, Constants.RuntimeFiles.LogFileName);

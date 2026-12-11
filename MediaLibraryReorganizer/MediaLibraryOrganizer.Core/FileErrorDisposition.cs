@@ -15,7 +15,7 @@ namespace SokkaCorp.MediaLibraryOrganizer.Lib
         Skip,
 
         /// <summary>
-        /// Copy the source into the SokkaCorp/Errors/ tree (existing workflow).
+        /// Copy the source into the SokkaCorp/MediaLibrary/Errors/ tree (existing workflow).
         /// </summary>
         ErrorWorkflow,
 

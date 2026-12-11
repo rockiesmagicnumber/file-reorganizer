@@ -20,7 +20,7 @@ namespace SokkaCorp.MediaLibraryOrganizer.Lib
         Delete,
 
         /// <summary>
-        /// Move the duplicate into <c>{MediaLibrary}/SokkaCorp/Duplicates/</c> with the MD5 prefix on the filename.
+        /// Move the duplicate into <c>{MediaLibrary}/Duplicates/</c> with the MD5 prefix on the filename.
         /// </summary>
         Quarantine,
     }
