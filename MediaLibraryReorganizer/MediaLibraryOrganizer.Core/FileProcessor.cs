@@ -220,6 +220,16 @@ namespace SokkaCorp.MediaLibraryOrganizer.Lib
                         DirectoryInfo dupDir = this.directoryManager.GetDuplicatesDirectory();
                         string safeName = $"{md5Hex}_{file.Name}";
                         string dest = Path.Combine(dupDir.FullName, safeName);
+                        bool dupCopy = this.options.CopyOnly || (file.Attributes & FileAttributes.ReadOnly) == FileAttributes.ReadOnly;
+
+                        // The MD5 prefix means an existing quarantine copy is byte-identical. When the source stays in
+                        // place (copy mode), re-runs would otherwise add another _N_ copy every time.
+                        if (dupCopy && File.Exists(dest))
+                        {
+                            Log.Information("Duplicate already quarantined; skipping: {Src} (existing {Dest})", file.FullName, dest);
+                            break;
+                        }
+
                         int n = 0;
                         while (File.Exists(dest))
                         {
@@ -227,7 +237,6 @@ namespace SokkaCorp.MediaLibraryOrganizer.Lib
                             dest = Path.Combine(dupDir.FullName, $"{md5Hex}_{n}_{file.Name}");
                         }
 
-                        bool dupCopy = this.options.CopyOnly || (file.Attributes & FileAttributes.ReadOnly) == FileAttributes.ReadOnly;
                         if (dupCopy)
                         {
                             file.CopyTo(dest);
