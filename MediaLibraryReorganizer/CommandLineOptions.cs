@@ -26,7 +26,7 @@ namespace SokkaCorp.MediaLibraryOrganizer
         /// <summary>
         /// Gets or sets the output directory path.
         /// </summary>
-        [Option('o', "output", Required = false, HelpText = "Output parent: creates MediaLibrary/ (imports, logs, manifest) and Original/ (empty; optional archive).")]
+        [Option('o', "output", Required = false, HelpText = "Output parent: creates SokkaCorp/MediaLibrary/ (imports, logs, manifest).")]
         public string OutputPath { get; set; } = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 
         /// <summary>
@@ -50,7 +50,7 @@ namespace SokkaCorp.MediaLibraryOrganizer
         /// <summary>
         /// Gets or sets a value indicating whether to repopulate the JSON backup.
         /// </summary>
-        [Option("repopulate-json", Required = false, HelpText = "With --track: rebuild manifest from Processed/ tree.")]
+        [Option("repopulate-json", Required = false, HelpText = "With --track: rebuild manifest from the SokkaCorp/MediaLibrary/Processed/ tree.")]
         public bool RepopulateJson { get; set; }
 
         /// <summary>
@@ -110,9 +110,10 @@ namespace SokkaCorp.MediaLibraryOrganizer
             }
 
             DirectoryInfo outputParent = Directory.CreateDirectory(this.OutputPath);
+            DirectoryInfo companyRoot = Directory.CreateDirectory(
+                Path.Combine(outputParent.FullName, Constants.RuntimeDirectories.SokkaCorpDirectoryName));
             DirectoryInfo mediaLibraryRoot = Directory.CreateDirectory(
-                Path.Combine(outputParent.FullName, Constants.RuntimeDirectories.MediaLibraryDirectoryName));
-            Directory.CreateDirectory(Path.Combine(outputParent.FullName, Constants.RuntimeDirectories.OriginalDirectoryName));
+                Path.Combine(companyRoot.FullName, Constants.RuntimeDirectories.MediaLibraryDirectoryName));
             Statics.OutputDirectory = mediaLibraryRoot;
 
             Log.Debug("Source Directory: {Path}", sourceDir.FullName);
@@ -120,7 +121,7 @@ namespace SokkaCorp.MediaLibraryOrganizer
             Log.Information("Media library root: {Path}", mediaLibraryRoot.FullName);
 
             List<Exception> errors = new List<Exception>();
-            ToolLayoutMigrator.MigrateIfNeeded(mediaLibraryRoot, errors);
+            ToolLayoutMigrator.MigrateIfNeeded(outputParent, mediaLibraryRoot, errors);
             OrganizerRunState runState = new OrganizerRunState();
             DirectoryManager directoryManager = new DirectoryManager(sourceDir, mediaLibraryRoot, errors);
             BackupManager backupManager = new BackupManager(errors, directoryManager, this.Track);

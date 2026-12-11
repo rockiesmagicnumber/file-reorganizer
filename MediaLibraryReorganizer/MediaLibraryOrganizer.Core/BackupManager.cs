@@ -45,12 +45,12 @@ namespace SokkaCorp.MediaLibraryOrganizer.Lib
         public bool TrackingEnabled => this.trackingEnabled;
 
         /// <summary>
-        /// Gets the manifest file path (<c>{output}/SokkaCorp/jsonBackup.json</c>).
+        /// Gets the manifest file path (<c>{output}/SokkaCorp/MediaLibrary/_state/jsonBackup.json</c>).
         /// </summary>
         /// <returns>Manifest file.</returns>
         public FileInfo GetManifestFile()
         {
-            return new FileInfo(Path.Combine(this.directoryManager.GetSokkaCorpDirectory().FullName, "jsonBackup.json"));
+            return new FileInfo(Path.Combine(this.directoryManager.GetStateDirectory().FullName, "jsonBackup.json"));
         }
 
         /// <summary>

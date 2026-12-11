@@ -53,5 +53,5 @@ log "=== Phase 1 organize (--copy --track --on-duplicate skip; no --interactive 
   --copy
 
 log "=== PHASE1_COMPLETE ==="
-log "Check Processed/: ${SOURCE}/MediaLibrary/SokkaCorp/Processed/"
-log "Check logs: ${SOURCE}/MediaLibrary/SokkaCorp/Logs/"
+log "Check Processed/: ${SOURCE}/SokkaCorp/MediaLibrary/Processed/"
+log "Check logs: ${SOURCE}/SokkaCorp/MediaLibrary/_state/Logs/"

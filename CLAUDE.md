@@ -60,16 +60,16 @@ Two projects under `MediaLibraryReorganizer/`:
 Orchestration flow: `MediaLibraryOrganizer.Lib.cs`'s `MediaLibraryOrganizer.OrganizeFiles()` calls `ProcessDirectoryNode`, which walks the source tree **one directory level at a time** (not a flat recursive `.zip` scan) — non-ZIP files go to `FileProcessor.ProcessFile`, ZIPs go to `ZipProcessor.ExtractProcessAndCleanup` which expands to scratch, recurses into the extracted tree at `zipNestingDepth + 1`, then deletes the scratch folder. This keeps peak disk usage near one archive expansion at a time and avoids reprocessing the same path. Directories under the output tree itself (and recycle-bin/trash/system dirs) are skipped via `ShouldSkipDirectory`.
 
 Core collaborators, all constructor-injected into `MediaLibraryOrganizer`:
-- **`DirectoryManager`** — resolves source/output directories, manages the `Unzipped` scratch area.
+- **`DirectoryManager`** — resolves source/output directories, manages the `_state/Unzipped` scratch area.
 - **`FileProcessor`** — routes a single file to its destination path (photo/video/music/misc), performs the move-or-copy, and uniquifies filenames on collision (`_1`, `_2`, …).
 - **`ZipProcessor`** — extracts one archive at a time, tracks nesting depth against `OrganizerOptions.ZipNestingDepthCutoff`, cleans up scratch after processing.
 - **`BackupManager`** — owns the optional JSON manifest (`jsonBackup.json`, MD5 hash → destination path) used for duplicate detection when `--track` is set.
 
 Output layout (`-o` is the **parent**, not the library root itself):
-- `{output}/MediaLibrary/SokkaCorp/Processed/{Photos,Videos}/YYYY/MM/DD/filename`, `Processed/Music/Artist/Album/track.ext`, `Processed/Misc/YYYY/MM/DD/filename`
-- `{output}/MediaLibrary/SokkaCorp/` — everything else: `Logs/`, `jsonBackup.json`, `Errors/`, `Duplicates/`, `Unzipped/` (scratch)
-- `{output}/Original/` — created empty; not populated by the tool, available for the user's own unorganized archive
-- `ToolLayoutMigrator` auto-migrates legacy libraries that have `Processed/`/`Errors/`/`Duplicates/`/`Unzipped/` sitting directly at the `MediaLibrary/` root into `SokkaCorp/` on startup.
+- `{output}/SokkaCorp/MediaLibrary/Processed/{Photos,Videos}/YYYY/MM/DD/filename`, `Processed/Music/Artist/Album/track.ext`, `Processed/Misc/YYYY/MM/DD/filename`
+- `{output}/SokkaCorp/MediaLibrary/` — `Errors/`, `Duplicates/`, and `_state/` (tool internals: `Logs/`, `jsonBackup.json`, `Unzipped/` scratch)
+- Legacy `{output}/Original/` (empty folder older versions created) is no longer created; the scanner skips an existing one and never touches it.
+- `ToolLayoutMigrator` auto-migrates legacy layouts (`{output}/MediaLibrary/...`, `{output}/MediaLibrary/SokkaCorp/...`) into `{output}/SokkaCorp/` on startup and rewrites manifest paths. `SokkaCorp/` is the shared company directory; each app gets its own subfolder.
 
 Move vs. copy: writable sources are **moved**; read-only sources are **copied** even without `--copy`; `--copy` forces copy everywhere (imports, duplicate quarantine, bad ZIPs routed to the error folder).
 

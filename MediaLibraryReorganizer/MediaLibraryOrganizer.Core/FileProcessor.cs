@@ -185,7 +185,7 @@ namespace SokkaCorp.MediaLibraryOrganizer.Lib
                     break;
                 case FileErrorDisposition.ErrorWorkflow:
                     this.ProcessErrorFile(fileInfo);
-                    Log.Information("Sent file to SokkaCorp/Errors/ after user choice: {Path}", fileInfo.FullName);
+                    Log.Information("Sent file to SokkaCorp/MediaLibrary/Errors/ after user choice: {Path}", fileInfo.FullName);
                     break;
                 case FileErrorDisposition.Abort:
                     throw new OrganizerAbortedException($"Aborted while processing {fileInfo.FullName}.");

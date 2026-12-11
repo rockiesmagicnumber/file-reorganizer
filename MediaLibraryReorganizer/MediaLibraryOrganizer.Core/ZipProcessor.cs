@@ -40,7 +40,7 @@ namespace SokkaCorp.MediaLibraryOrganizer.Lib
         }
 
         /// <summary>
-        /// Expands one archive under <c>{MediaLibrary}/SokkaCorp/Unzipped</c>, runs <paramref name="processExtractedRoot"/>, then deletes that scratch folder.
+        /// Expands one archive under <c>{MediaLibrary}/_state/Unzipped</c>, runs <paramref name="processExtractedRoot"/>, then deletes that scratch folder.
         /// The same archive identity is not expanded twice in one run (<see cref="processedZips"/>). Nested archives are handled by calling this again from inside <paramref name="processExtractedRoot"/>.
         /// </summary>
         /// <param name="zipFile">Archive to expand.</param>
