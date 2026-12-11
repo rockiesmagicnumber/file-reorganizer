@@ -43,7 +43,7 @@ There's sample input/output under `test-data/from-downloads` and `test-data/from
 
 ## Publishing self-contained binaries
 
-The CLI targets `net10.0`; the Core library targets `netstandard2.1`. For end users without a shared .NET runtime, publish self-contained:
+The CLI targets `net10.0`; the Core library targets `net10.0`. For end users without a shared .NET runtime, publish self-contained:
 
 ```bash
 dotnet publish MediaLibraryReorganizer/MediaLibraryOrganizer.csproj -c Release -r <rid> --self-contained true
@@ -54,7 +54,7 @@ RIDs: `osx-arm64`, `osx-x64`, `linux-x64`. Add `/p:PublishSingleFile=true` for a
 ## Architecture
 
 Two projects under `MediaLibraryReorganizer/`:
-- **`MediaLibraryOrganizer.Core`** (`netstandard2.1`, assembly `SokkaCorp.MediaLibraryOrganizer.Core`, namespace `SokkaCorp.MediaLibraryOrganizer.Lib`) — all organizer logic.
+- **`MediaLibraryOrganizer.Core`** (`net10.0`, assembly `SokkaCorp.MediaLibraryOrganizer.Core`, namespace `SokkaCorp.MediaLibraryOrganizer.Lib`) — all organizer logic.
 - **`MediaLibraryOrganizer`** (`net10.0` exe, namespace `SokkaCorp.MediaLibraryOrganizer`) — CLI host: arg parsing (`CommandLineOptions.cs`), logging setup and entry point (`Program.cs`).
 
 Orchestration flow: `MediaLibraryOrganizer.Lib.cs`'s `MediaLibraryOrganizer.OrganizeFiles()` calls `ProcessDirectoryNode`, which walks the source tree **one directory level at a time** (not a flat recursive `.zip` scan) — non-ZIP files go to `FileProcessor.ProcessFile`, ZIPs go to `ZipProcessor.ExtractProcessAndCleanup` which expands to scratch, recurses into the extracted tree at `zipNestingDepth + 1`, then deletes the scratch folder. This keeps peak disk usage near one archive expansion at a time and avoids reprocessing the same path. Directories under the output tree itself (and recycle-bin/trash/system dirs) are skipped via `ShouldSkipDirectory`.

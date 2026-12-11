@@ -4,7 +4,7 @@ Console tool for rearranging loose media into predictable folder layouts.
 
 ## Project status
 
-- **Media library reorganizer:** Actively maintained path — Core (`netstandard2.1`) + CLI (`net10.0`). A full **`dotnet build FileReorganizer.sln -c Release`** completes cleanly.
+- **Media library reorganizer:** Actively maintained path — Core (`net10.0`) + CLI (`net10.0`). A full **`dotnet build FileReorganizer.sln -c Release`** completes cleanly.
 - **Tests & CI:** There is **no test project** and **no in-repo GitHub Actions** workflow at present — regression coverage is manual.
 
 ---
@@ -23,7 +23,7 @@ Cross-platform CLI that scans a source tree (for example a mounted backup drive)
 **Solution / layout**
 
 - Single solution at repo root: [`FileReorganizer.sln`](FileReorganizer.sln) (media library Core + host).
-- **`MediaLibraryReorganizer/MediaLibraryOrganizer.Core`** — `netstandard2.1` class library.
+- **`MediaLibraryReorganizer/MediaLibraryOrganizer.Core`** — `net10.0` class library.
 - **`MediaLibraryReorganizer/MediaLibraryOrganizer`** — `net10.0` media library CLI.
 
 Assistants and contributors: see **`AGENTS.md`** for behaviour detail, pitfalls, and the host/Core compile-glob rule.
