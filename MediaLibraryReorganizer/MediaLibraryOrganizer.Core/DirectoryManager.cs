@@ -22,7 +22,7 @@ namespace SokkaCorp.MediaLibraryOrganizer.Lib
         /// Initializes a new instance of the <see cref="DirectoryManager"/> class.
         /// </summary>
         /// <param name="sourceDirectory">The original source directory.</param>
-        /// <param name="outputDirectory">The <c>MediaLibrary</c> root (<c>{output parent}/MediaLibrary</c>): <c>Processed/</c> plus tool artifacts under <c>SokkaCorp/</c>.</param>
+        /// <param name="outputDirectory">The <c>MediaLibrary</c> root (<c>{output parent}/MediaLibrary</c>): everything lives under <c>SokkaCorp/</c> (<c>Processed/</c>, <c>Errors/</c>, <c>Duplicates/</c>, ...).</param>
         /// <param name="errors">The list to collect errors.</param>
         public DirectoryManager(DirectoryInfo sourceDirectory, DirectoryInfo outputDirectory, List<Exception> errors)
         {
@@ -52,13 +52,12 @@ namespace SokkaCorp.MediaLibraryOrganizer.Lib
         }
 
         /// <summary>
-        /// Gets <c>{MediaLibrary}/Processed</c>.
+        /// Gets <c>{MediaLibrary}/SokkaCorp/Processed</c>.
         /// </summary>
         /// <returns>Processed root.</returns>
         public DirectoryInfo GetProcessedRootDirectory()
         {
-            string ret = Path.Combine(this.outputDirectory.FullName, Constants.RuntimeDirectories.ProcessedDirectoryName);
-            return Directory.CreateDirectory(ret);
+            return this.GetUnderSokkaCorp(Constants.RuntimeDirectories.ProcessedDirectoryName);
         }
 
         /// <summary>
@@ -121,7 +120,7 @@ namespace SokkaCorp.MediaLibraryOrganizer.Lib
         /// <returns>The DirectoryInfo for the processed music directory.</returns>
         public DirectoryInfo GetProcessedMusicDirectory()
         {
-            string musicPath = Path.Combine(this.outputDirectory.FullName, Constants.RuntimeDirectories.ProcessedDirectoryName, Constants.FolderCategories.MusicFolder);
+            string musicPath = Path.Combine(this.GetProcessedRootDirectory().FullName, Constants.FolderCategories.MusicFolder);
             return Directory.CreateDirectory(musicPath);
         }
 
@@ -133,8 +132,7 @@ namespace SokkaCorp.MediaLibraryOrganizer.Lib
         public DirectoryInfo GetPhotoDirectoryFromDateTime(DateTime dt)
         {
             string destDir = Path.Combine(
-                this.outputDirectory.FullName,
-                Constants.RuntimeDirectories.ProcessedDirectoryName,
+                this.GetProcessedRootDirectory().FullName,
                 Constants.FolderCategories.PhotoFolder,
                 dt.Year.ToString("0000"),
                 dt.Month.ToString("00"),
@@ -150,8 +148,7 @@ namespace SokkaCorp.MediaLibraryOrganizer.Lib
         public DirectoryInfo GetVideoDirectoryFromDateTime(DateTime dt)
         {
             string destDir = Path.Combine(
-                this.outputDirectory.FullName,
-                Constants.RuntimeDirectories.ProcessedDirectoryName,
+                this.GetProcessedRootDirectory().FullName,
                 Constants.FolderCategories.VideoFolder,
                 dt.Year.ToString("0000"),
                 dt.Month.ToString("00"),
@@ -167,8 +164,7 @@ namespace SokkaCorp.MediaLibraryOrganizer.Lib
         public DirectoryInfo GetMiscDirectoryFromDateTime(DateTime dt)
         {
             string destDir = Path.Combine(
-                this.outputDirectory.FullName,
-                Constants.RuntimeDirectories.ProcessedDirectoryName,
+                this.GetProcessedRootDirectory().FullName,
                 Constants.FolderCategories.MiscFolder,
                 dt.Year.ToString("0000"),
                 dt.Month.ToString("00"),

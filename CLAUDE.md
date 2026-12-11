@@ -66,10 +66,10 @@ Core collaborators, all constructor-injected into `MediaLibraryOrganizer`:
 - **`BackupManager`** — owns the optional JSON manifest (`jsonBackup.json`, MD5 hash → destination path) used for duplicate detection when `--track` is set.
 
 Output layout (`-o` is the **parent**, not the library root itself):
-- `{output}/MediaLibrary/Processed/{Photos,Videos}/YYYY/MM/DD/filename`, `Processed/Music/Artist/Album/track.ext`, `Processed/Misc/YYYY/MM/DD/filename`
-- `{output}/MediaLibrary/SokkaCorp/` — tool artifacts: `Logs/`, `jsonBackup.json`, `Errors/`, `Duplicates/`, `Unzipped/` (scratch)
+- `{output}/MediaLibrary/SokkaCorp/Processed/{Photos,Videos}/YYYY/MM/DD/filename`, `Processed/Music/Artist/Album/track.ext`, `Processed/Misc/YYYY/MM/DD/filename`
+- `{output}/MediaLibrary/SokkaCorp/` — everything else: `Logs/`, `jsonBackup.json`, `Errors/`, `Duplicates/`, `Unzipped/` (scratch)
 - `{output}/Original/` — created empty; not populated by the tool, available for the user's own unorganized archive
-- `ToolLayoutMigrator` auto-migrates legacy libraries that have `Errors/`/`Duplicates/`/`Unzipped/` sitting directly at the `MediaLibrary/` root into `SokkaCorp/` on startup.
+- `ToolLayoutMigrator` auto-migrates legacy libraries that have `Processed/`/`Errors/`/`Duplicates/`/`Unzipped/` sitting directly at the `MediaLibrary/` root into `SokkaCorp/` on startup.
 
 Move vs. copy: writable sources are **moved**; read-only sources are **copied** even without `--copy`; `--copy` forces copy everywhere (imports, duplicate quarantine, bad ZIPs routed to the error folder).
 

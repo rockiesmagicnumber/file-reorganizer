@@ -11,7 +11,7 @@ Console tool for rearranging loose media into predictable folder layouts.
 
 ## Media Library Reorganizer (primary)
 
-Cross-platform CLI that scans a source tree (for example a mounted backup drive). The **`--output`** path is a **parent folder**: the tool creates **`MediaLibrary/`** (user media under `Processed/`; tool artifacts under `SokkaCorp/`) and **`Original/`** (created empty—you can use it as a dedicated unorganized archive so only those two names sit at the output parent). ZIPs expand under **`MediaLibrary/SokkaCorp/Unzipped`** (short-lived scratch per archive). Files **move** into `MediaLibrary/Processed/...` when the source is writable. Use **`--copy`** to always **copy** instead of move (sources stay in place). Read-only files are copied even without `--copy`. Legacy libraries with `Errors/`, `Duplicates/`, or `Unzipped/` at the `MediaLibrary/` root are auto-migrated into `SokkaCorp/` on startup.
+Cross-platform CLI that scans a source tree (for example a mounted backup drive). The **`--output`** path is a **parent folder**: the tool creates **`MediaLibrary/`** (everything under `SokkaCorp/`: `Processed/`, `Errors/`, `Duplicates/`, `Logs/`, manifest) and **`Original/`** (created empty—you can use it as a dedicated unorganized archive so only those two names sit at the output parent). ZIPs expand under **`MediaLibrary/SokkaCorp/Unzipped`** (short-lived scratch per archive). Files **move** into `MediaLibrary/SokkaCorp/Processed/...` when the source is writable. Use **`--copy`** to always **copy** instead of move (sources stay in place). Read-only files are copied even without `--copy`. Legacy libraries with `Processed/`, `Errors/`, `Duplicates/`, or `Unzipped/` at the `MediaLibrary/` root are auto-migrated into `SokkaCorp/` on startup (manifest paths are rewritten; a `jsonBackup.json.pre-migration.bak` is kept).
 
 - **Photos / videos:** `Processed/Photos|Videos/YYYY/MM/DD/filename`. Photos use TagLib dates, then MetadataExtractor EXIF-style tags, then **last write time** when metadata is missing. If the destination name already exists, `_1`, `_2`, … is appended before the extension.
 - **Music:** `Processed/Music/Artist/Album/track.ext` from TagLib — album artist, performer, joined strings, then legacy `Artists` (YouTube Music / Takeout–friendly); falls back to “Unknown Artist/Album” with an informational log when tags are missing.
@@ -38,7 +38,7 @@ Assistants and contributors: see **`AGENTS.md`** for behaviour detail, pitfalls,
 | `--track` | Enable `{output}/MediaLibrary/SokkaCorp/jsonBackup.json`, MD5 duplicate detection, and MD5-based ZIP identity in a run. |
 | `--on-duplicate` | With `--track`: `skip` (default), `delete`, or `quarantine` (move/copy duplicate **sources** to `{output}/MediaLibrary/SokkaCorp/Duplicates/`). |
 | `--refresh-json` | With `--track`: prune manifest entries whose files no longer exist. |
-| `--repopulate-json` | With `--track`: rebuild manifest from `MediaLibrary/Processed/`. |
+| `--repopulate-json` | With `--track`: rebuild manifest from `MediaLibrary/SokkaCorp/Processed/`. |
 | `--max-zip-depth` | Stop expanding nested `.zip` at this nesting index (default `5`; outermost archives use `0`). Use `0` for no limit. |
 
 Example:

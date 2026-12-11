@@ -19,10 +19,11 @@ namespace SokkaCorp.MediaLibraryOrganizer.Lib
             Constants.RuntimeDirectories.ErrorDirectoryName,
             Constants.RuntimeDirectories.DuplicatesDirectoryName,
             Constants.RuntimeDirectories.UnzippedDirectoryName,
+            Constants.RuntimeDirectories.ProcessedDirectoryName,
         };
 
         /// <summary>
-        /// Detects and migrates legacy <c>Errors/</c>, <c>Duplicates/</c>, and <c>Unzipped/</c> siblings of <c>SokkaCorp/</c>.
+        /// Detects and migrates legacy <c>Processed/</c>, <c>Errors/</c>, <c>Duplicates/</c>, and <c>Unzipped/</c> siblings of <c>SokkaCorp/</c>.
         /// </summary>
         /// <param name="mediaLibraryRoot"><c>{output parent}/MediaLibrary</c>.</param>
         /// <param name="errors">Collected migration failures.</param>
@@ -60,6 +61,67 @@ namespace SokkaCorp.MediaLibraryOrganizer.Lib
             foreach (string name in LegacyToolDirectoryNames)
             {
                 MigrateLegacyDirectory(mediaLibraryRoot, sokkaCorp, name, errors);
+            }
+
+            RewriteManifestPaths(mediaLibraryRoot, sokkaCorp, errors);
+        }
+
+        /// <summary>
+        /// Rewrites absolute paths in <c>jsonBackup.json</c> that still point at the legacy <c>{MediaLibrary}/Processed</c> location.
+        /// </summary>
+        private static void RewriteManifestPaths(DirectoryInfo mediaLibraryRoot, DirectoryInfo sokkaCorp, List<Exception> errors)
+        {
+            string manifestPath = Path.Combine(sokkaCorp.FullName, "jsonBackup.json");
+            if (!File.Exists(manifestPath))
+            {
+                return;
+            }
+
+            string oldRoot = Path.Combine(mediaLibraryRoot.FullName, Constants.RuntimeDirectories.ProcessedDirectoryName);
+            if (Directory.Exists(oldRoot))
+            {
+                Log.Warning("Legacy Processed directory still present at {Path}; leaving manifest paths unchanged.", oldRoot);
+                return;
+            }
+
+            string oldPrefix = oldRoot + Path.DirectorySeparatorChar;
+            string newPrefix = Path.Combine(sokkaCorp.FullName, Constants.RuntimeDirectories.ProcessedDirectoryName) + Path.DirectorySeparatorChar;
+
+            try
+            {
+                Dictionary<string, List<string>>? manifest =
+                    System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, List<string>>>(File.ReadAllText(manifestPath));
+                if (manifest == null)
+                {
+                    return;
+                }
+
+                int rewritten = 0;
+                foreach (List<string> paths in manifest.Values)
+                {
+                    for (int i = 0; i < paths.Count; i++)
+                    {
+                        if (paths[i].StartsWith(oldPrefix, StringComparison.Ordinal))
+                        {
+                            paths[i] = newPrefix + paths[i].Substring(oldPrefix.Length);
+                            rewritten++;
+                        }
+                    }
+                }
+
+                if (rewritten == 0)
+                {
+                    return;
+                }
+
+                File.Copy(manifestPath, manifestPath + ".pre-migration.bak", true);
+                File.WriteAllText(manifestPath, System.Text.Json.JsonSerializer.Serialize(manifest));
+                Log.Information("Rewrote {Count} manifest paths from {Old} to {New}", rewritten, oldPrefix, newPrefix);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Failed to rewrite manifest paths; run with --repopulate-json to rebuild it.");
+                errors.Add(ex);
             }
         }
 
