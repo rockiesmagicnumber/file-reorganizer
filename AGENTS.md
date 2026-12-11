@@ -38,7 +38,7 @@ Legacy **`MusicReorganizer`** (separate exe) and **`WallpaperReorganizer`** were
 |------|--------|
 | [`MediaLibraryReorganizer/`](MediaLibraryReorganizer/) | **Primary** tool: flash-drive / backup → organized library tree. |
 | [`MediaLibraryReorganizer/MediaLibraryOrganizer.Core/`](MediaLibraryReorganizer/MediaLibraryOrganizer.Core/) | `netstandard2.1` DLL (`SokkaCorp.MediaLibraryOrganizer.Core`). Organizer logic, metadata, ZIP expansion, optional JSON manifest. |
-| [`MediaLibraryReorganizer/MediaLibraryOrganizer.csproj`](MediaLibraryReorganizer/MediaLibraryOrganizer.csproj) | `net8.0` executable; Serilog sinks; CommandLineParser; **project-references** Core. |
+| [`MediaLibraryReorganizer/MediaLibraryOrganizer.csproj`](MediaLibraryReorganizer/MediaLibraryOrganizer.csproj) | `net10.0` executable; Serilog sinks; CommandLineParser; **project-references** Core. |
 | [`FileReorganizer.sln`](FileReorganizer.sln) | **Only solution** — Core + media library host. |
 
 Namespace for core logic: `SokkaCorp.MediaLibraryOrganizer.Lib`. Host CLI types: `SokkaCorp.MediaLibraryOrganizer`.
@@ -64,7 +64,7 @@ If you open **`MediaLibraryReorganizer/`** as the VS Code workspace folder, buil
 
 ## Publishing without a shared .NET runtime (e.g. macOS)
 
-`netstandard` applies only to the **library**. The runnable app is `net8.0`. End users who do not want to install the .NET runtime should use **self-contained** publish (runtime bundled):
+`netstandard` applies only to the **library**. The runnable app is `net10.0`. End users who do not want to install the .NET runtime should use **self-contained** publish (runtime bundled):
 
 Apple Silicon:
 
