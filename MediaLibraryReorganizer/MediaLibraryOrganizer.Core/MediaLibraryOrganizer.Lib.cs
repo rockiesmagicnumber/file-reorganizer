@@ -20,6 +20,16 @@ namespace SokkaCorp.MediaLibraryOrganizer.Lib
             "__MACOSX",
             "System Volume Information",
             "lost+found",
+            ".Spotlight-V100",
+            ".fseventsd",
+            ".TemporaryItems",
+            ".DocumentRevisions-V100",
+        };
+
+        private static readonly string[] SkippedFileNamesExact =
+        {
+            ".DS_Store",
+            "Thumbs.db",
         };
 
         /// <summary>
@@ -124,6 +134,12 @@ namespace SokkaCorp.MediaLibraryOrganizer.Lib
 
                 foreach (FileInfo file in directory.EnumerateFiles())
                 {
+                    if (ShouldSkipFile(file))
+                    {
+                        Log.Debug("Skipping OS metadata file {Path}", file.FullName);
+                        continue;
+                    }
+
                     if (file.IsZip())
                     {
                         this.ZipProcessor.ExtractProcessAndCleanup(
@@ -146,6 +162,28 @@ namespace SokkaCorp.MediaLibraryOrganizer.Lib
             {
                 StaticLog.Exit(nameof(this.ProcessDirectoryNode));
             }
+        }
+
+        /// <summary>
+        /// OS bookkeeping files (macOS Finder/AppleDouble sidecars, Windows thumbnail cache) are never user media.
+        /// </summary>
+        private static bool ShouldSkipFile(FileInfo file)
+        {
+            string name = file.Name;
+            if (name.StartsWith("._", StringComparison.Ordinal))
+            {
+                return true;
+            }
+
+            foreach (string candidate in SkippedFileNamesExact)
+            {
+                if (name.Equals(candidate, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private bool ShouldSkipDirectory(DirectoryInfo directory)
