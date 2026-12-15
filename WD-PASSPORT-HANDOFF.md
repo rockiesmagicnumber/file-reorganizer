@@ -2,12 +2,12 @@
 
 **For the next agent.** Read this before touching the user's drives.
 
-**Last updated:** 2026-12-11  
+**Last updated:** 2026-12-15  
 **Repo:** `/home/rockiesmagicnumber/Repos/file-reorganizer`
 
 ---
 
-## Current status (2026-07-12)
+## Current status (2026-12-15)
 
 | Step | Status |
 |------|--------|
@@ -18,11 +18,34 @@
 | **Camera.zip manual extract** | **Done** — 2026-06-01; **228** new imports, **372** MD5 dup skips (already in manifest from Phase 1 loose files) |
 | **Consolidation run** (move, no `--copy`) | **Ran exit 0** (2026-06-02 ~1h06m) but that specific pass used `--on-duplicate skip`, so it only logged skips without clearing anything. |
 | **Legacy dedupe cleanup** | **Done** — 2026-06-02, ~22:00–23:15, `--on-duplicate quarantine`. **67,225** duplicate sources moved into `SokkaCorp/Duplicates/` (**227 GB**). All top-level legacy trip folders are now empty. **Re-run 2026-07-10 confirmed as a no-op** (0 new files touched, exit 0) — nothing left to quarantine. **Note:** the previous version of this doc said this step was "not started" — that was stale; the work had already happened, just not logged here. |
-| **Tool changes (2026-12-11)** | CLI + Core retargeted to **net10.0**; layout reorganized to `{out}/SokkaCorp/MediaLibrary/…` with tool internals in `_state/`; `Original/` removed; copy-mode quarantine no longer re-copies duplicates on re-runs. Verified on a `~/Downloads` test output (`~/DownloadsOrganized`). **Not yet run against the Passport** — see "Layout migration" below. |
-| **Layout migration on Passport** | **Pending** — happens automatically on the first run of the new build (see below). |
-| **Phase 2** (flash merge) | **Not started** |
+| **Tool changes (2026-12-11)** | CLI + Core retargeted to **net10.0**; layout reorganized to `{out}/SokkaCorp/MediaLibrary/…` with tool internals in `_state/`; `Original/` removed; copy-mode quarantine no longer re-copies duplicates on re-runs. Verified on a `~/Downloads` test output (`~/DownloadsOrganized`). |
+| **Layout migration on Passport** | **Done 2026-12-10** — ran with an empty `--source`; `MediaLibrary/` moved to `SokkaCorp/MediaLibrary/`, manifest rewritten (12,802 paths, all exist on disk, 0 warnings/errors). Pre-migration manifest kept as `_state/jsonBackup.json.pre-migration.bak` and at `~/jsonBackup.passport.json`. |
+| **Tool change (2026-12-14)** | Directory skips added for `.Spotlight-V100`, `.fseventsd`, `.TemporaryItems`, `.DocumentRevisions-V100`; file skips for `._*`, `.DS_Store`, `Thumbs.db` (commit `d8b156b`). |
+| **Phase 2** (flash merge) | **Done 2026-12-14/15** — 11 drives processed, **8 net new files** (library now **12,810**). User confirmed those were all the drives; if more resurface, handle them then. See "Phase 2 results". |
 
 > **Paths in the history above** (`SokkaCorp/Errors/…`, `SokkaCorp/Duplicates/`, `MediaLibrary/Processed/`) describe the layout *as it was when those steps ran*. After migration, prepend `SokkaCorp/MediaLibrary/` and note `Logs/`, `Unzipped/`, `jsonBackup.json` live under `_state/`.
+
+### Phase 2 results (2026-12-14/15)
+
+Almost everything on the flash drives was already in the library from earlier passes. Method per drive: scan read-only, then (where the drive mixed media with vendor software) **stage** only the wanted files to a scratch folder *outside* `SokkaCorp/`, run the tool on the stage with `--copy --track --on-duplicate skip` (no `--interactive`, so no wipe prompt), reconcile counts (processed = skipped + imported; manifest growth = imports), then delete the stage. No flash drive was wiped or modified, except removing the tool's own leftover files from `USB20FD` (below).
+
+| Drive (label) | Outcome |
+|---|---|
+| `HP v100w` (1.9 GB) | **Skipped** — 2010 geophysical instrument logs (`.ipr`/`.log`, "NEWDAS 4.10"), not media; user chose to skip |
+| `USB DISK` (1.9 GB) | Empty |
+| `Lexar` (3.7 GB) | 2,229 content files: **6 new** (5 photos from `Pictures/`, `_disk_id.pod`), 2,223 dups |
+| `2094-D1F3` (3.7 GB) | 148 photos staged: **0 new**. SanDisk software left out |
+| `2094-B18F` (3.7 GB) | 2,322 files staged: **0 new** |
+| `ESD-USB` (32 GB part.) | **Skipped** — Windows install image |
+| `F19E-9426` (15 GB) | 12 `.MOV` all dups; business-card PDF **1 new** → `Misc/2021/11/04/` |
+| `88D3-AD3D` (15 GB) | Jim memorial project → **archived**, not imported |
+| `USB20FD` (15 GB) | `Chris Memorial.m4v` → **archived**; deleted the tool's leftovers `MediaReorganizer.zip` (0 B) and `FOUND.000/FILE0000.CHK` (recovered fragment of an old publish build) |
+| `Lexar` (15 GB, 2nd drive) | 2,790 files staged: **1 new** (`Recipes/Side Dishes/Crispy Potato Roast.odt` → `Misc/2013/09/21/`). `Pictures/Dad's Memorial/` SHA-256-matched the archive exactly (skipped); `HP Downloads/` installer and `.lnk` shortcuts left out |
+| `389A-AFEA` (7.5 GB) | Extended Jim memorial (2 `.m4v` + 390 slides, a superset of the 323 archived slides) → **archived** |
+
+**`_archives/` (personal memorial material, deliberately not imported):** `/media/rockiesmagicnumber/My Passport/_archives/{88D3-AD3D-jim-memorial, USB20FD-chris-memorial, 389A-AFEA-jim-memorial-extended}` — 721 files. Importing would scatter slide images into `Photos/` and interviews into `Music/`. Copied to `/mnt/network-storage/Backups/My-Passport-archives-2026-12-15/` and checksum-verified (0 diffs). **`_archives/` sits at the Passport root, outside `SokkaCorp/`, so a run with `--source` set to the whole Passport would import it — don't do that, or move it first.**
+
+**Tooling lessons:** FAT32 flash drives read at only ~4–5 MB/s, so large copies take many minutes (run them in the background). Staging with `rsync -rt` (preserves mtimes, which drive the Photos/Misc date folders) plus a size-only dry-run diff verified each stage. The tool does not skip vendor software (SanDisk `club_application`, `RunSanDiskSecureAccess_Win.exe`), so exclude it when staging.
 
 ### `$RECYCLE.BIN` audit (2026-07-11/12) — closed out
 
@@ -54,10 +77,14 @@ Ran a standalone read-only MD5 scan (not the app — it hard-skips `$RECYCLE.BIN
 
 ## Mission (remaining)
 
-0. **Layout migration (first):** the first run of the new build renames the Passport library into the new layout and rewrites `jsonBackup.json` (see below). Back up the manifest first (`cp "…/MediaLibrary/SokkaCorp/jsonBackup.json" ~/jsonBackup.passport.json`) — the 2026-05-30 backup mirror predates the organized library and does not cover this.
-1. **Phase 2:** Merge flash drives one at a time into the passport repo.
-2. **Optional:** Delete the now-empty legacy trip-folder shells (~12.6k dirs) — cosmetic only, no space to reclaim. **Ask user first.**
-3. **Optional:** Raise **`ZipProcessor` 1 GB uncompressed limit** (see Known issues) or manually extract other large zips.
+~~0. Layout migration~~ — **done 2026-12-10.**
+~~1. Phase 2 flash merge~~ — **done 2026-12-14/15** (see "Phase 2 results"). If more drives resurface, repeat the per-drive method there.
+
+Remaining, all optional and **ask the user first**:
+1. **Camera zips:** `SokkaCorp/MediaLibrary/Errors/Misc/` holds 14 files / ~29 GB, mostly identical ~2.1 GB `Camera_20260418…zip` copies (the earlier "keep one" cleanup didn't hold, or later runs re-added them). Contents are already in `Processed/`.
+2. Delete the now-empty legacy trip-folder shells (~12.6k dirs) — cosmetic only.
+3. Raise the **`ZipProcessor` 1 GB uncompressed limit** (see Known issues).
+4. Wiping the flash drives — never done; the user's call per drive.
 
 ~~Decide fate of `SokkaCorp/Duplicates/`~~ — **done 2026-07-11/12**, deleted, 226 GB reclaimed. See audit section above.
 
@@ -67,20 +94,22 @@ Ran a standalone read-only MD5 scan (not the app — it hard-skips `$RECYCLE.BIN
 
 | Role | Path | Notes |
 |------|------|--------|
-| **Source / repo (WD)** | `/media/rockiesmagicnumber/My Passport` | **~164 GB** used (after 2026-07-11/12 cleanup); library at `MediaLibrary/` until migrated |
-| **Backup mirror** | `/media/all-the-things/Backups/My-Passport-2026-05-30/` | rsync from [`scripts/backup-my-passport.sh`](../scripts/backup-my-passport.sh) |
+| **Source / repo (WD)** | `/media/rockiesmagicnumber/My Passport` | **~170 GB** used; library at `SokkaCorp/MediaLibrary/` (12,810 files); memorial archives in `_archives/` |
+| **Backup mirror (original folders)** | `/mnt/network-storage/Backups/My-Passport-2026-05-30/` (and `…-05-31/`) | sshfs mount of `192.168.1.5:/mnt/storage` — **not** on AllTheThings. Pre-library: the 05-31 mirror's `Processed/` is an empty skeleton. rsync from [`scripts/backup-my-passport.sh`](../scripts/backup-my-passport.sh) |
+| **Library backup** | `/mnt/network-storage/Backups/My-Passport-library-2026-12-10/` | `Processed/` + `_state/` (12,812 files, 44 GB), taken right after migration, checksum-clean. Excludes `Errors/` |
+| **Archives backup** | `/mnt/network-storage/Backups/My-Passport-archives-2026-12-15/` | copy of `_archives/` |
 | **Release binary** | `MediaLibraryReorganizer/bin/Release/net10.0/MediaLibraryOrganizer` | Build from repo root (needs .NET 10 SDK) |
 | **win10 VM (chkdsk)** | `qemu:///session`, disk `/mnt/network-storage/VMs/win10.qcow2` | See [`scripts/win10.xml`](../scripts/win10.xml), [`scripts/define-win10-vm.sh`](../scripts/define-win10-vm.sh) — **BIOS boot**, user session in virt-manager |
 
 ```bash
-test -d "/media/rockiesmagicnumber/My Passport" && test -d "/media/all-the-things/Backups/My-Passport-2026-05-30"
+test -d "/media/rockiesmagicnumber/My Passport" && test -d "/mnt/network-storage/Backups/My-Passport-library-2026-12-10"
 ```
 
 ---
 
 ## Layout on passport
 
-**Current (until migrated):**
+**Pre-migration layout (historical — the Passport was migrated 2026-12-10):**
 
 ```text
 /media/rockiesmagicnumber/My Passport/
@@ -95,7 +124,7 @@ test -d "/media/rockiesmagicnumber/My Passport" && test -d "/media/all-the-thing
   (legacy trip/event folders) ← empty shells
 ```
 
-**After the first run of the new build (target layout):**
+**Current layout (since 2026-12-10), plus `_archives/` at the drive root:**
 
 ```text
 /media/rockiesmagicnumber/My Passport/
@@ -109,11 +138,12 @@ test -d "/media/rockiesmagicnumber/My Passport" && test -d "/media/all-the-thing
         Unzipped/            ← scratch
         jsonBackup.json      ← manifest (+ jsonBackup.json.pre-migration.bak after migration)
   Original/                  ← untouched if it exists; no longer created, scanner skips it
+  _archives/                 ← memorial material, NOT in the library (see Phase 2 results)
 ```
 
-### Layout migration (automatic, first run of new build)
+### Layout migration (automatic on first run of the new build — completed on the Passport 2026-12-10; kept for reference)
 
-`ToolLayoutMigrator` runs on startup regardless of `--copy`. It renames `MediaLibrary/` (and `MediaLibrary/SokkaCorp/*`) into `SokkaCorp/MediaLibrary/`, moves `Logs/`, `Unzipped/`, `jsonBackup.json` into `_state/`, and rewrites manifest paths only where the file exists at the new location (original kept as `.pre-migration.bak`). Same-drive renames, so near-instant. It was verified on a `~/Downloads` test output, **not yet on the Passport**.
+`ToolLayoutMigrator` runs on startup regardless of `--copy`. It renames `MediaLibrary/` (and `MediaLibrary/SokkaCorp/*`) into `SokkaCorp/MediaLibrary/`, moves `Logs/`, `Unzipped/`, `jsonBackup.json` into `_state/`, and rewrites manifest paths only where the file exists at the new location (original kept as `.pre-migration.bak`). Same-drive renames, so near-instant. It was verified on a `~/Downloads` test output and then ran on the Passport 2026-12-10 (all manifest paths rewritten and present on disk).
 
 To trigger it with nothing to import, point `--source` at a tiny empty folder and `--output` at the Passport. Then check: `MediaLibrary/` gone from the drive root; `SokkaCorp/MediaLibrary/Processed/` holds ~41 GB; first manifest path starts with `…/SokkaCorp/MediaLibrary/Processed/`; log in `_state/Logs/` shows no `[Warning]`/`[Error]` from the migrator. If paths look wrong, `--repopulate-json` rebuilds the manifest from `Processed/`.
 
@@ -206,7 +236,7 @@ On success, `--interactive` offers flash wipe (default **No**).
 
 ## Safety rules (non-negotiable)
 
-1. **Rollback:** `/media/all-the-things/Backups/My-Passport-2026-05-30/` — ask before overwriting WD.
+1. **Rollback:** `/mnt/network-storage/Backups/My-Passport-2026-05-30/` (original folders) and `/mnt/network-storage/Backups/My-Passport-library-2026-12-10/` (organized library + manifest) — ask before overwriting WD.
 2. **No destructive ops** on WD (delete legacy folders, wipe, bulk rm) without **explicit user approval**.
 3. **`--on-duplicate delete`** on same drive is OK **only** when `Processed/` already holds the manifest copy (post `--copy` dedupe). Do not use `delete` on first import of unknown files.
 4. **Manual extract scratch** must live **outside** `SokkaCorp/` (and any legacy `Original/`).
